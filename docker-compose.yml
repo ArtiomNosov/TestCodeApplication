@@ -1,0 +1,36 @@
+
+services:
+  test-code-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MAX_WORKERS=4
+      - DEFAULT_TIMEOUT=10
+      - DEFAULT_LANG_VERSION=3.11
+      - DEFAULT_ENVIRONMENT=default
+      - MAX_CPU_PERCENT=50
+      - MAX_MEMORY_MB=512
+      - MAX_EXECUTION_TIME=30
+      - ENABLE_NETWORK=false
+      - REQUIREMENTS_DIR=/app/requirements
+      - TEMP_DIR=/tmp/code_execution
+    volumes:
+      - ./requirements:/app/requirements:ro
+      - ./src:/app/src:ro
+    # Убираю ограничения безопасности для разработки
+    # security_opt:
+    #   - no-new-privileges:true
+    # cap_drop:
+    #   - ALL
+    tmpfs:
+      - /tmp/code_execution:size=100m,mode=1777
+      - /tmp/venvs:size=200m,mode=1777
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
