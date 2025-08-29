@@ -20,6 +20,8 @@ router = APIRouter()
 async def execute_code(request: ExecuteRequest) -> ExecuteResponse:
     """Выполнение кода"""
     try:
+        logger.info(f"Starting execute_code with request: {request}")
+        
         # Валидация языка
         if request.lang != Language.PYTHON:
             raise HTTPException(
@@ -41,11 +43,15 @@ async def execute_code(request: ExecuteRequest) -> ExecuteResponse:
         logger.info(f"Executing Python code with environment {environment}")
         
         # Выполнение кода
-        result = code_executor.execute_python(
-            code=request.code,
-            timeout=timeout,
-            environment=environment
-        )
+        try:
+            result = code_executor.execute_python(
+                code=request.code,
+                timeout=timeout,
+                environment=environment
+            )
+        except Exception as e:
+            logger.error(f"Executor error: {e}")
+            raise
         
         return ExecuteResponse(
             stdout=result.stdout,
@@ -56,6 +62,10 @@ async def execute_code(request: ExecuteRequest) -> ExecuteResponse:
             success=result.success
         )
         
+    except ValueError as e:
+        # Ошибки валидации (например, несуществующее окружение)
+        logger.error(f"Validation error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         logger.error(f"Error executing code: {e}")
         raise HTTPException(status_code=500, detail=str(e))

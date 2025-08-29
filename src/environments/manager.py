@@ -12,7 +12,7 @@ class EnvironmentManager:
     
     def __init__(self):
         self.requirements_dir = Path(config.requirements_dir)
-        self.venv_dir = Path("/tmp/venvs")
+        self.venv_dir = Path(config.venv_dir)
         self.venv_dir.mkdir(exist_ok=True)
         self._environments: Dict[str, Path] = {}
         self._load_environments()
@@ -80,10 +80,39 @@ class EnvironmentManager:
         return venv_path
     
     def get_python_path(self, environment: str) -> Path:
-        """Получение пути к Python интерпретатору в venv"""
-        # Для всех окружений используем системный Python
-        # Виртуальные окружения создаем только для установки пакетов
-        return Path("/usr/bin/python3")
+        """Получение пути к Python интерпретатору выбранного окружения.
+
+        Если виртуальное окружение ещё не создано, оно будет создано
+        и в него будут установлены зависимости из соответствующего
+        requirements-файла.
+        """
+        # Проверяем, что окружение объявлено
+        if environment not in self._environments:
+            raise ValueError(f"Environment '{environment}' not found")
+
+        venv_path = self.venv_dir / environment
+
+        # Создаем venv при первом обращении
+        if not venv_path.exists():
+            self.create_venv(environment)
+
+        python_path = venv_path / "bin" / "python"
+        if not python_path.exists():
+            # Если по какой-то причине интерпретатор отсутствует – пересоздадим venv
+            logger.warning(
+                f"Python interpreter not found for environment {environment}, recreating venv"
+            )
+            # На случай частично сломанного окружения – пробуем пересоздать
+            try:
+                import shutil
+                shutil.rmtree(venv_path)
+            except Exception as e:
+                logger.warning(f"Failed to remove broken venv {environment}: {e}")
+            self.create_venv(environment)
+            python_path = venv_path / "bin" / "python"
+
+        logger.info(f"Using python interpreter for environment '{environment}': {python_path}")
+        return python_path
     
     def cleanup_old_venvs(self, max_age_hours: int = 24) -> None:
         """Очистка старых виртуальных окружений"""

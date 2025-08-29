@@ -22,6 +22,7 @@ class Config:
     # Пути
     requirements_dir: str = os.getenv("REQUIREMENTS_DIR", "requirements")
     temp_dir: str = os.getenv("TEMP_DIR", "/tmp/code_execution")
+    venv_dir: str = os.getenv("VENV_DIR", "/app/venvs")
     
     # Логирование
     log_level: str = os.getenv("LOG_LEVEL", "INFO")

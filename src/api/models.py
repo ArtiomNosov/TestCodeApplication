@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 from enum import Enum
 
@@ -7,15 +7,18 @@ class Language(str, Enum):
     """Поддерживаемые языки программирования"""
     PYTHON = "python"
     # Заглушки для будущих языков
-    JAVASCRIPT = "javascript"
-    JAVA = "java"
-    CPP = "cpp"
+    # JAVASCRIPT = "javascript"  # Временно отключено
+    # JAVA = "java"              # Временно отключено
+    # CPP = "cpp"                # Временно отключено
 
 
 class TestCase(BaseModel):
     """Тестовый случай"""
     id: int = Field(..., description="Уникальный идентификатор теста")
     input: str = Field(..., description="Входные данные для теста")
+    
+    # Указываем Pytest, что это не тест
+    __test__ = False
 
 
 class ExecuteRequest(BaseModel):
@@ -26,13 +29,15 @@ class ExecuteRequest(BaseModel):
     lang_version: Optional[str] = Field(None, description="Версия языка")
     environment: Optional[str] = Field(None, description="Виртуальное окружение")
     
-    @validator('timeout')
+    @field_validator('timeout')
+    @classmethod
     def validate_timeout(cls, v):
         if v is not None and (v < 1 or v > 300):
             raise ValueError('Timeout должен быть от 1 до 300 секунд')
         return v
     
-    @validator('code')
+    @field_validator('code')
+    @classmethod
     def validate_code(cls, v):
         if not v.strip():
             raise ValueError('Код не может быть пустым')
@@ -60,7 +65,11 @@ class TestsRequest(BaseModel):
     lang_version: Optional[str] = Field(None, description="Версия языка")
     environment: Optional[str] = Field(None, description="Виртуальное окружение")
     
-    @validator('tests')
+    # Указываем Pytest, что это не тест
+    __test__ = False
+    
+    @field_validator('tests')
+    @classmethod
     def validate_tests(cls, v):
         if not v:
             raise ValueError('Должен быть указан хотя бы один тест')

@@ -71,7 +71,7 @@ class CodeExecutor:
                 result.get('memory_used', 0),
                 result.get('cpu_used', 0),
                 result.get('success', False),
-                result.get('error_type')
+                str(result.get('error_type') or "")
             )
             
             return ExecutionResult(
@@ -100,13 +100,22 @@ class CodeExecutor:
         """Выполнение команды с ограничениями ресурсов"""
         try:
             # Запуск процесса с ограничениями
+            # Ограничим количество потоков для численных библиотек,
+            # чтобы избежать ошибок и чрезмерного распараллеливания
+            safe_env = dict(os.environ)
+            safe_env.setdefault("OMP_NUM_THREADS", "1")
+            safe_env.setdefault("OPENBLAS_NUM_THREADS", "1")
+            safe_env.setdefault("MKL_NUM_THREADS", "1")
+            safe_env.setdefault("NUMEXPR_NUM_THREADS", "1")
+
             process = subprocess.Popen(
                 cmd,
                 stdin=subprocess.PIPE if input_data else None,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
-                preexec_fn=self._set_process_limits
+                preexec_fn=self._set_process_limits,
+                env=safe_env
             )
             
             # Отправка входных данных если есть
@@ -164,8 +173,8 @@ class CodeExecutor:
             memory_limit = config.max_memory_mb * 1024 * 1024  # в байтах
             resource.setrlimit(resource.RLIMIT_AS, (memory_limit, memory_limit))
             
-            # Ограничение количества файлов
-            resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+            # Ограничение количества файлов (оставим запас для C-расширений)
+            resource.setrlimit(resource.RLIMIT_NOFILE, (1024, 1024))
             
             # Отключение создания core файлов
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

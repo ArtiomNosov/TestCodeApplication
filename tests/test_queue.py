@@ -64,7 +64,7 @@ class TestTaskQueue:
         assert status['queue_length'] == 2
         assert len(status['pending_tasks']) == 2
         assert status['pending_tasks'][0]['priority'] == 'HIGH'
-        assert status['pending_tasks'][1]['priority'] == 'HIGH'
+        assert status['pending_tasks'][1]['priority'] == 'NORMAL'
 
 
 class TestWorkerPool:

@@ -219,7 +219,7 @@ print("Выполнение завершено!")
     print(f"  stdout: {result['stdout']}")
     print(f"  stderr: {result['stderr']}")
     print(f"  success: {result['success']}")
-    print(f"  error_type: {result.get('error_type', 'N/A')}")
+    print(f"  error_type: {result.get('error_type', 'N/A')}") # TODO: error_type вроде такого нет
     print()
 
 
@@ -255,7 +255,7 @@ except ImportError:
 """
     
     # Тестируем разные окружения
-    for env in ["default", "py311"]:
+    for env in ["custom-data-science", "py311"]:
         if env in environments:
             print(f"\nТестирование окружения: {env}")
             result = client.execute_code(code, environment=env, timeout=10)

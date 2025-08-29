@@ -1,2 +1,3 @@
 .venvs
-*.pyc
+__pycache__
+venvs

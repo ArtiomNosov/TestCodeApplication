@@ -13,6 +13,26 @@ class TaskPriority(Enum):
     NORMAL = 2
     HIGH = 3
     URGENT = 4
+    
+    def __lt__(self, other):
+        if self.__class__ is other.__class__:
+            return self.value < other.value
+        return NotImplemented
+    
+    def __le__(self, other):
+        if self.__class__ is other.__class__:
+            return self.value <= other.value
+        return NotImplemented
+    
+    def __gt__(self, other):
+        if self.__class__ is other.__class__:
+            return self.value > other.value
+        return NotImplemented
+    
+    def __ge__(self, other):
+        if self.__class__ is other.__class__:
+            return self.value >= other.value
+        return NotImplemented
 
 
 @dataclass
@@ -62,11 +82,13 @@ class TaskQueue:
     
     def _insert_priority(self, task: Task) -> None:
         """Вставка задачи с учетом приоритета"""
+        # Вставляем задачи с высоким приоритетом в начало
         for i, existing_task in enumerate(self._queue):
             if task.priority.value > existing_task.priority.value:
                 self._queue.insert(i, task)
                 return
         
+        # Если задача с низким приоритетом, добавляем в конец
         self._queue.append(task)
     
     async def get_next_task(self) -> Optional[Task]:

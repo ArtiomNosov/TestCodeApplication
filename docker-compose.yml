@@ -15,9 +15,11 @@ services:
       - ENABLE_NETWORK=false
       - REQUIREMENTS_DIR=/app/requirements
       - TEMP_DIR=/tmp/code_execution
+      - VENV_DIR=/app/venvs
     volumes:
       - ./requirements:/app/requirements:ro
       - ./src:/app/src:ro
+      - ./venvs:/app/venvs
     # Убираю ограничения безопасности для разработки
     # security_opt:
     #   - no-new-privileges:true
@@ -25,7 +27,6 @@ services:
     #   - ALL
     tmpfs:
       - /tmp/code_execution:size=100m,mode=1777
-      - /tmp/venvs:size=200m,mode=1777
     deploy:
       resources:
         limits:

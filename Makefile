@@ -17,6 +17,7 @@ help: ## Показать справку по командам
 
 build: ## Установить зависимости
 	@echo "$(GREEN)Установка зависимостей...$(NC)"
+	pip install --upgrade pip
 	pip install -r requirements.txt
 
 run: ## Запустить приложение локально
@@ -91,10 +92,10 @@ docker-compose-logs: ## Показать логи docker-compose
 
 dev-setup: ## Настройка окружения для разработки
 	@echo "$(GREEN)Настройка окружения для разработки...$(NC)"
-	python -m venv .venv
+	python3.11 -m venv .venvs/app-t
 	@echo "$(YELLOW)Активируйте виртуальное окружение:$(NC)"
-	@echo "$(YELLOW)source .venv/bin/activate  # Linux/Mac$(NC)"
-	@echo "$(YELLOW).venv\\Scripts\\activate     # Windows$(NC)"
+	@echo "$(YELLOW)source .venvs/app-t/bin/activate  # Linux/Mac$(NC)"
+	@echo "$(YELLOW).venvs\\app-t\\Scripts\\activate     # Windows$(NC)"
 	@echo "$(YELLOW)Затем выполните: make build$(NC)"
 
 check: ## Проверить код и запустить тесты
