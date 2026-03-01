@@ -1,0 +1,4 @@
+[submodule "SandboxFusion"]
+	path = SandboxFusion
+	url = git@github.com:ArtiomNosov/SandboxFusion.git
+	branch = test-code-app
